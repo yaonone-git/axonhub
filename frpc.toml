@@ -1,0 +1,24 @@
+serverAddr = "{{ .Envs.FRP_SERVER_ADDR }}"
+serverPort = 7000
+
+# VPS 暂时不可达时，持续重试
+loginFailExit = false
+
+auth.method = "token"
+auth.token = "{{ .Envs.FRP_TOKEN }}"
+
+# 加密并校验 VPS 身份
+transport.tls.enable = true
+transport.tls.trustedCaFile = "/etc/frp/server.crt"
+transport.tls.serverName = "frps.internal"
+
+[[proxies]]
+name = "axonhub"
+type = "tcp"
+
+# AxonHub 与 frpc 在同一个容器
+localIP = "127.0.0.1"
+localPort = {{ .Envs.AXONHUB_SERVER_PORT }}
+
+# VPS 上提供给反向代理访问的端口
+remotePort = 18081
